@@ -263,8 +263,9 @@ async def defrag(cluster, coll):
         logging.info('Preperation: Loading chunks into memory')
         assert not shard_to_chunks
         collectionVersion = None
+        projection = {"_id": 0, "history":0, "lastmodEpoch":0}
         with tqdm(total=num_chunks, unit=' chunk') as progress:
-            async for c in cluster.configDb.chunks.find(coll.chunks_query_filter(), sort=[('min',
+            async for c in cluster.configDb.chunks.find(coll.chunks_query_filter(), projection=projection, sort=[('min',
                                                                                 pymongo.ASCENDING)]):
                 shard_id = c['shard']
                 if collectionVersion is None:
